@@ -1,0 +1,37 @@
+# Build outputs
+target/
+dist/
+node_modules/
+# The installer build (scripts/build.ps1)
+/build/
+.venv/
+
+# Test archives made by heirloom-gen (never commit family data; real archives live outside this folder)
+/test-archives/
+
+# Editors / OS
+.vs/
+*.swp
+Thumbs.db
+Desktop.ini
+
+# Another company's design system that came with the Claude Design export (FEEDBACK J1); not ours to publish
+/design/_ds/
+
+# The official GEDCOM 7 test files from gedcom.io (downloaded by scripts/fetch-gedcom-test-files.ps1)
+/test-files/
+
+# Kept on this computer only, never published: the designer's files and the design docs, the AI-trial test
+# packages, and planning notes
+/design/
+/docs/DESIGNER_PROMPT.md
+/docs/DESIGNER_ANSWERS.md
+/crates/heirloom-api/tests/fixtures/
+/docs/.changes-plan-details.json
+/docs/CHANGES_PLAN.md
+/docs/COMBINED_VIEW_DESIGN.md
+/src-tauri/gen/schemas/linux-schema.json
+/PLAN.md
+/TODO.md
+/CHANGELOG.md
+/docs/RESEARCH.md

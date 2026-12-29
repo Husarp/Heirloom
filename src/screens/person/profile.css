@@ -1,0 +1,1083 @@
+/* Profil osoby (spec §4.6–§4.7). */
+
+.hero {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 36px;
+  padding: 40px 56px 36px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.portrait {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.portrait-empty {
+  width: 200px;
+  height: 256px;
+  border-radius: var(--r-card);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  color: var(--text3);
+  font-size: 12px;
+}
+.portrait-caption {
+  font-size: 12px;
+  color: var(--text3);
+  text-align: center;
+}
+
+.hero-name {
+  font-family: var(--f-serif);
+  font-size: 48px;
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  font-weight: var(--head-w);
+}
+.hero-nickname {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 20px;
+  color: var(--text2);
+}
+.hero-life {
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 16px;
+}
+
+.profile-body {
+  display: grid;
+  grid-template-columns: 196px minmax(0, 720px);
+  gap: 64px;
+  padding: 40px 56px 72px;
+}
+
+.toc {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.toc-label {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  padding: 0 0 10px 36px;
+}
+.toc-item {
+  height: 32px;
+  display: flex;
+  align-items: center;
+  padding-left: 12px;
+  font-size: 14px;
+  color: var(--text2);
+  box-shadow: inset 1px 0 0 var(--border);
+  /* The icons of the main sections sit in a gutter left of the progress line. */
+  margin-left: 24px;
+  position: relative;
+  text-align: left;
+  min-width: 0;
+}
+.toc-icon {
+  position: absolute;
+  left: -22px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text3);
+}
+.toc-item.active .toc-icon {
+  color: var(--accent);
+}
+.toc-item.sub {
+  padding-left: 26px;
+  font-size: 13px;
+  color: var(--text3);
+}
+.toc-item:hover {
+  color: var(--text);
+}
+.toc-item.active {
+  color: var(--accent-text);
+  font-weight: 600;
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+.profile-article {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  min-width: 0;
+}
+
+.profile-section {
+  display: flex;
+  flex-direction: column;
+  scroll-margin-top: 16px;
+}
+
+.section-title {
+  font-family: var(--f-serif);
+  font-size: 28px;
+  font-weight: var(--head-w);
+  line-height: 1.2;
+}
+
+.lead {
+  font-family: var(--f-serif);
+  font-size: 19px;
+  line-height: 1.6;
+  text-wrap: pretty;
+  user-select: text;
+}
+.lead p {
+  margin: 0 0 10px;
+}
+
+.facts-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: var(--surface);
+  overflow: hidden;
+}
+.fact-cell {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  border-right: 1px solid var(--border);
+  margin: 0 -1px -1px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fact-key {
+  font-size: 12px;
+  color: var(--text3);
+}
+.fact-value {
+  font-size: 15px;
+  user-select: text;
+}
+/* In edit mode a fact is changed in place: the cell is a button, and an open one takes the whole row. */
+.fact-cell.editable {
+  cursor: pointer;
+}
+.fact-cell.editable:hover {
+  background: var(--surface2);
+}
+.fact-cell .fact-key {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.fact-pencil {
+  color: var(--text3);
+  opacity: 0;
+}
+.fact-cell.editable:hover .fact-pencil,
+.fact-cell.editable:focus-visible .fact-pencil {
+  opacity: 1;
+}
+.fact-cell.open {
+  grid-column: 1 / -1;
+  background: color-mix(in oklab, var(--surface) 70%, var(--bg));
+}
+.fact-line {
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  background: var(--surface);
+  font-size: 14px;
+  text-align: left;
+}
+.fact-line:hover:not(:disabled) {
+  border-color: var(--line);
+}
+.fact-form {
+  gap: 8px;
+}
+.fact-form-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+.fact-form-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  gap: 10px;
+}
+.fact-form .pf-feedback {
+  margin-bottom: 0;
+}
+/* A description of several lines: as tall as an input, growing with its lines. */
+.fact-form-text {
+  field-sizing: content;
+  padding-top: 7.5px;
+  padding-bottom: 7.5px;
+}
+.fact-form-note {
+  font-size: 12px;
+  color: var(--text3);
+}
+.uncertain-strong {
+  text-decoration: underline dotted var(--text3);
+  text-underline-offset: 4px;
+}
+
+.family-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.family-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  min-width: 0;
+}
+.family-tile:hover {
+  border-color: var(--line);
+}
+
+.bio-part {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-margin-top: 16px;
+}
+.bio-title {
+  font-family: var(--f-serif);
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: var(--head-w);
+}
+.low-certainty .reading {
+  color: var(--text2);
+}
+
+.footnotes {
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text2);
+}
+
+.item-tools {
+  display: inline-flex;
+  gap: 2px;
+  flex: none;
+}
+.item-tools .icon-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.add-inline {
+  align-self: flex-start;
+  height: 34px;
+}
+
+.text-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-card);
+  background: color-mix(in oklab, var(--surface) 70%, var(--bg));
+}
+
+.story-full {
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+.gallery-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.gallery-thumb {
+  position: relative;
+}
+.gallery-open {
+  display: block;
+  width: 100%;
+}
+.gallery-hint {
+  margin-top: -6px;
+  font-size: 13px;
+  color: var(--text3);
+}
+/* The profile photo in its own, larger spot at the start (it still shows among the others too). */
+.gallery-spot {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+.gallery-spot .gallery-thumb {
+  flex: 1 1 auto;
+  aspect-ratio: 4 / 3;
+}
+.gallery-spot .gallery-open {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.gallery-spot-label {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  z-index: 1;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+}
+.gallery-people {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+}
+.gallery-people .profile-tag {
+  flex: 0 1 auto;
+}
+/* Dragging a photo into a new place: the tile lifts, a bar shows where it lands. */
+.gallery-item.reorderable {
+  cursor: grab;
+  user-select: none;
+}
+.gallery-grid.dragging,
+.gallery-grid.dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+.gallery-item.lifted {
+  opacity: 0.4;
+}
+.gallery-item.drop-before::before,
+.gallery-item.drop-after::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  z-index: 3;
+}
+.gallery-item.drop-before::before {
+  left: -9px;
+}
+.gallery-item.drop-after::after {
+  right: -9px;
+}
+.gallery-ghost {
+  position: fixed;
+  z-index: 200;
+  width: 140px;
+  height: 105px;
+  margin: -52px 0 0 -70px;
+  opacity: 0.85;
+  border-radius: var(--r-ctl);
+  box-shadow: var(--shadow-pop);
+  overflow: hidden;
+  pointer-events: none;
+}
+.gallery-add {
+  aspect-ratio: 4 / 3;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-ctl);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text2);
+  font-size: 13px;
+}
+.gallery-add:hover {
+  color: var(--text);
+  border-color: var(--text3);
+}
+
+.doc-thumb {
+  width: 40px;
+  height: 52px;
+  border-radius: 3px;
+  background: var(--surface2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text2);
+  flex: none;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+}
+.timeline-row {
+  display: grid;
+  grid-template-columns: 110px 56px 22px minmax(0, 1fr);
+  column-gap: 10px;
+  min-height: 46px;
+}
+.timeline-row.family {
+  color: var(--text2);
+}
+.tl-date {
+  font-size: 14px;
+  text-align: right;
+  padding-top: 11px;
+}
+.tl-age {
+  font-size: 12px;
+  color: var(--text3);
+  padding-top: 12px;
+}
+.tl-rail {
+  position: relative;
+  display: flex;
+  justify-content: center;
+}
+.tl-rail::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--border);
+}
+.tl-dot {
+  position: relative;
+  margin-top: 15px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--accent);
+}
+.timeline-row.family .tl-dot {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.tl-content {
+  padding: 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+/* A fact without a date: „bez daty” where the date would be, and the rail dashed from the first one. Its dot stays
+   filled: a hollow one is a relative's event (the legend). */
+.tl-undated {
+  font-size: 12px;
+  font-style: italic;
+  color: var(--text3);
+  padding-top: 13px;
+}
+.timeline-row.undated .tl-rail::before {
+  background: none;
+  border-left: 2px dashed var(--border);
+  width: 0;
+}
+.timeline-row.first-undated {
+  margin-top: 6px;
+}
+.timeline-row.editable {
+  cursor: pointer;
+  border-radius: var(--r-ctl);
+}
+.timeline-row.editable:hover {
+  background: var(--surface2);
+}
+.tl-pencil {
+  margin-left: 8px;
+  color: var(--text3);
+  opacity: 0;
+  vertical-align: -1px;
+}
+.timeline-row.editable:hover .tl-pencil,
+.timeline-row.editable:focus-visible .tl-pencil {
+  opacity: 1;
+}
+.tl-content .text-form {
+  margin-top: 8px;
+}
+
+.collapse-head {
+  width: 100%;
+  gap: 12px;
+  padding: 14px 18px;
+  text-align: left;
+}
+
+.origin-chip {
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface2);
+  border-radius: var(--r-ctl);
+  font-size: 13px;
+}
+
+.history-group {
+  width: 100%;
+  height: 48px;
+  gap: 10px;
+  padding: 0 16px;
+  font-size: 13px;
+}
+.history-group:hover {
+  background: var(--surface2);
+}
+.history-line {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr) 18px minmax(0, 1.3fr) auto;
+  gap: 10px;
+  align-items: center;
+  min-height: 36px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+.other-row {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  gap: 12px;
+  min-height: 44px;
+  align-items: center;
+  padding: 8px 18px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+
+@media (max-width: 1250px) {
+  .profile-body {
+    grid-template-columns: 170px minmax(0, 1fr);
+    gap: 36px;
+    padding: 32px 32px 64px;
+  }
+  .hero {
+    padding: 32px 32px 28px;
+  }
+  .gallery-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Links to records that are gone (an undone import, a file from another program). */
+.broken-links {
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in oklab, var(--warn) 45%, transparent);
+  background: var(--warn-soft);
+  border-radius: var(--r-card);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* ---------- Editing in place (design 17a) ---------- */
+
+/* „Dane osobowe” open: the same band as the hero, framed by the accent. */
+.hero.editing {
+  padding: 28px 56px 24px;
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.section-kicker {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-text);
+}
+.editing-tag {
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  align-self: center;
+}
+
+.personal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  max-width: 760px;
+}
+/* A new person: one narrow column instead of the wide hero. */
+.new-person {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 32px 0 8px;
+  box-sizing: border-box;
+}
+.new-person-info {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 0 0 56px;
+  box-sizing: border-box;
+}
+.new-person-page {
+  padding: 0 24px;
+}
+
+.pf-grid2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+.personal-form .field-label {
+  font-size: 12px;
+  font-weight: 500;
+}
+.input.name-input {
+  height: 52px;
+  font-family: var(--f-serif);
+  font-size: 28px;
+}
+.input.nick-input {
+  font-family: var(--f-serif);
+  font-style: italic;
+  font-size: 17px;
+}
+.small-link {
+  align-self: flex-start;
+  font-size: 12px;
+}
+.pf-forms {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--line);
+  border-radius: var(--r-card);
+}
+.pf-nodata {
+  gap: 8px;
+  font-size: 13px;
+  cursor: pointer;
+  min-height: 40px;
+}
+.personal-form .pf-grid2 > .pf-nodata {
+  margin-top: 22px;
+}
+
+/* Urodzenie / Chrzest / Zgon / Pochówek / Wyznanie: label, date, place, certainty. */
+.pf-events {
+  display: grid;
+  grid-template-columns: 96px 170px minmax(0, 1fr) 150px;
+  gap: 4px 12px;
+  align-items: center;
+}
+.pf-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text2);
+}
+.pf-col-label {
+  font-size: 11px;
+  color: var(--text3);
+}
+.pf-feedback {
+  font-size: 12px;
+  color: var(--text2);
+  min-height: 16px;
+  margin-bottom: 6px;
+}
+.pf-feedback.text {
+  color: var(--warn);
+}
+
+.select-wrap {
+  position: relative;
+  display: block;
+  min-width: 0;
+}
+.select-wrap select {
+  appearance: none;
+  padding-right: 30px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.select-wrap select:disabled {
+  cursor: default;
+  color: var(--text3);
+}
+.select-chevron {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text2);
+  pointer-events: none;
+}
+
+.input.no-data {
+  border: 1.5px dashed var(--line);
+  background: transparent;
+  color: var(--text3);
+  font-style: italic;
+  display: flex;
+  align-items: center;
+}
+
+.pf-tags {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tag-chip {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 4px 0 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  font-size: 13px;
+}
+.tag-chip button {
+  width: 24px;
+  height: 24px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text2);
+  border-radius: 4px;
+}
+.tag-chip button:hover {
+  background: var(--surface2);
+  color: var(--text);
+}
+
+.place-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 12px;
+  text-align: left;
+}
+.place-option:hover,
+.place-option.active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+/* A section being edited: framed, on the surface colour; its content stays where it was. */
+.profile-section.editing {
+  background: var(--surface);
+  box-shadow: 0 0 0 1.5px var(--accent);
+  border-radius: var(--r-card);
+  padding: 20px 22px;
+  margin: -21px -23px;
+}
+.section-edit {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  border-radius: var(--r-ctl);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--accent-text);
+  white-space: nowrap;
+  align-self: center;
+}
+.section-edit:hover:not(:disabled) {
+  background: var(--accent-soft);
+}
+.section-edit:disabled {
+  color: var(--text3);
+  cursor: default;
+}
+.section-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.section-foot-hint {
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* Family tiles: a link to the person; while the section is edited, the kind of relation and „usuń” below. */
+.family-tile {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.family-tile-main {
+  gap: 10px;
+  min-width: 0;
+  text-align: left;
+  /* Names and relations line up across a row, whether the line under them wraps or not. */
+  align-items: flex-start;
+}
+.family-grid.editing {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+/* „z d. …” and the years: one line when they fit, else the years on a line of their own. Each part has the „·” in a
+   gap on its left; the inner row starts that gap's width early and the tile clips it, so a part that starts a line
+   shows no „·” and no line ends with one. */
+.family-tile-sub {
+  display: block;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--text3);
+}
+.family-tile-sub > span {
+  display: flex;
+  flex-wrap: wrap;
+  margin-left: -14px;
+}
+.family-tile-sub > span > span {
+  position: relative;
+  max-width: 100%;
+  padding-left: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.family-tile-sub > span > span::before {
+  content: "·";
+  position: absolute;
+  left: 0;
+  width: 14px;
+  text-align: center;
+}
+.family-tile-tools {
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.family-tile-tools .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.family-add {
+  min-height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-card);
+  font-size: 13px;
+  color: var(--text2);
+}
+.family-add:hover {
+  color: var(--text);
+  border-color: var(--text3);
+}
+.relation-chip {
+  height: 30px;
+  max-width: 220px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  font-size: 12px;
+  color: var(--text2);
+}
+.relation-chip:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.add-relative {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: color-mix(in oklab, var(--surface) 70%, var(--bg));
+}
+
+@media (max-width: 1250px) {
+  .hero.editing {
+    padding: 24px 32px 20px;
+  }
+  .pf-events {
+    grid-template-columns: 84px 140px minmax(0, 1fr) 132px;
+  }
+}
+.relative-tools.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.relative-tools.row .icon-btn {
+  width: 30px;
+  height: 30px;
+}
+.relative-menu-question {
+  padding: 8px 12px 6px;
+  font-size: 12px;
+  color: var(--text2);
+}
+
+/* Archives opened together: the person's records in each archive and where they differ (design §1.5). */
+/* „Do uzupełnienia” note: soft, like the combined-archives card. */
+.todo-note {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: color-mix(in oklab, var(--accent-soft) 35%, var(--surface));
+  font-size: 13px;
+  line-height: 1.5;
+}
+.combined-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  background: color-mix(in oklab, var(--accent-soft) 35%, var(--surface));
+}
+.combined-member {
+  gap: 10px;
+  min-height: 34px;
+  font-size: 14px;
+}
+.combined-diff {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.combined-diff th {
+  text-align: left;
+  font-weight: 500;
+  color: var(--text2);
+  padding: 6px 16px 6px 0;
+  white-space: nowrap;
+  vertical-align: top;
+}
+.combined-diff td {
+  padding: 6px 18px 6px 0;
+  vertical-align: top;
+}
+.combined-diff tr + tr > * {
+  border-top: 1px solid var(--border);
+}
+
+/* A short window: „Utwórz osobę” stays in view under the scrolling form. */
+.new-person .section-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-bottom: 10px;
+  background: var(--bg);
+}
+
+/* The narrowest windows (1000 px): the form gets the room the photo and the margins gave back. */
+@media (max-width: 1100px) {
+  .hero,
+  .hero.editing {
+    gap: 24px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .profile-body {
+    gap: 28px;
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .pf-events {
+    grid-template-columns: 70px 120px minmax(0, 1fr) 110px;
+  }
+  .personal-form .seg > button {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+}
+/* No profile photo yet: the spot stays, so it's clear where the profile photo goes. */
+.gallery-spot-empty {
+  border: 2px dashed var(--border);
+  background: transparent;
+}
+
+/* „Kadruj” in the corner of the profile photo (ProfileCrop.tsx). */
+.portrait-frame {
+  position: relative;
+}
+.crop-btn {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px;
+  border-radius: var(--r-ctl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.crop-btn:hover {
+  background: var(--surface2);
+}

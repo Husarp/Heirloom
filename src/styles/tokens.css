@@ -1,0 +1,282 @@
+/* Design tokens, direction 1a „Muzeum” (design/IMPLEMENTATION_SPEC.md §1, with the contrast fixes of design v2, page 17). Light is the default; dark is set with
+   data-theme="dark" on <html> (the app resolves „Systemowy” itself). „Muzeum” is the default colour scheme; the others, and the
+   accent colours, are in schemes.css (.sch-museum shows this one on its own, like the others there). */
+
+:root,
+.sch-museum {
+  --bg: #f7f4ee;
+  --surface: #ffffff;
+  --surface2: #efebe3;
+  --border: #dfd8cc;
+  --text: #1f1c18;
+  --text2: #554e45;
+  --text3: #6b6256;
+  --accent: #2f5d50;
+  --accent-ink: #ffffff;
+  --accent-soft: #e1eae5;
+  --accent-text: #2f5d50;
+  --accent-hover: #1f3f36;
+  --sidebar: #efeae1;
+  --sidebar-text: #3a342d;
+  --sidebar-muted: #6b6256;
+  --sidebar-border: #dfd8cc;
+  --nav-active-bg: #e1eae5;
+  --nav-active-text: #2f5d50;
+  --canvas: #f2eee7;
+  --grid: #dcd5c9;
+  --line: #857c6f;
+  --card: #ffffff;
+  /* Tree cards on the canvas (D2); popovers and dialogs (G2, the same as --border in light). */
+  --card-border: #c9c0b2;
+  --pop-border: #dfd8cc;
+  --err: #a3392b;
+  --err-soft: #f6e3df;
+  --warn: #7a5d0e;
+  --warn-soft: #f4ecd3;
+  /* Toasts are dark in the light theme and light in the dark one (design 17f). */
+  --toast-bg: #24211d;
+  --toast-text: #f3eee6;
+  --toast-icon: #9fd0be;
+  --toast-action: #9fd0be;
+  --toast-err: #e08a7c;
+
+  /* Archives opened together (a set): each archive's colour, taken from the branch colours so the tree's „Koloruj
+     wg: archiwum” and the badges agree (bits.tsx ARCH_BRANCH). Follows the theme and the palette through the --b tokens. */
+  --arch1: var(--b5);
+  --arch2: var(--b9);
+  --arch3: var(--b3);
+  --arch4: var(--b6);
+  --arch5: var(--b7);
+  --arch6: var(--b10);
+
+  --f-serif: "Newsreader Variable", Georgia, serif;
+  --f-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --f-mono: Consolas, ui-monospace, monospace;
+  --r-card: 8px;
+  --r-ctl: 6px;
+  --r-ctl-2: 4px;
+  --head-w: 500;
+  --name-w: 600;
+
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.14);
+  --shadow-dialog: 0 24px 64px rgba(0, 0, 0, 0.28);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent);
+  --backdrop: rgba(20, 18, 15, 0.45);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] .sch-museum {
+  --bg: #1b1a17;
+  --surface: #24221e;
+  --surface2: #2d2a25;
+  --border: #3b3731;
+  --text: #ede7dd;
+  --text2: #bdb5a8;
+  --text3: #a69d90;
+  --accent: #7fb8a4;
+  --accent-ink: #10201a;
+  --accent-soft: #233730;
+  --accent-text: #8fc6b2;
+  --accent-hover: #b3dccd;
+  --sidebar: #171613;
+  --sidebar-text: #ddd6ca;
+  --sidebar-muted: #a69d90;
+  --sidebar-border: #2d2a25;
+  --nav-active-bg: #233730;
+  --nav-active-text: #8fc6b2;
+  --canvas: #1f1e1a;
+  --grid: #34312b;
+  --line: #7a7266;
+  --card: #24221e;
+  --card-border: #7a7266;
+  --pop-border: #4a453d;
+  --err: #e08a7c;
+  --err-soft: #3a2420;
+  --warn: #d9b45a;
+  --warn-soft: #35301f;
+  --toast-bg: #ede7dd;
+  --toast-text: #1f1c18;
+  --toast-icon: #2f5d50;
+  --toast-action: #2f5d50;
+  --toast-err: #a3392b;
+
+  color-scheme: dark;
+}
+
+/* ---------- Branch colours ----------
+   --b1 … --b12 are the colours of the 12 branches, --b1-ink … --b12-ink the ink for a letter on each. Three palettes:
+   „Stonowane” (the default, no data-palette), „Jasne” and „Żywe” (data-palette on <html>, from the archive's
+   display.branchPalette), each for the light and the dark theme. The hue order is the same in all of them, so a
+   branch keeps its colour family when the palette changes. Every colour is at least 3 : 1 on --card and --canvas and
+   every ink at least 4.5 : 1 on its colour: src/styles/palettes.test.ts checks all six sets. The .pal-* classes show
+   a palette on its own in the current theme (the choice in Ustawienia › Drzewo). */
+
+:root,
+.pal-muted {
+  --b1: #b5562f;
+  --b2: #2f7a6b;
+  --b3: #7a5ba6;
+  --b4: #a48218;
+  --b5: #3d6fa8;
+  --b6: #6e8b2e;
+  --b7: #b0437a;
+  --b8: #4f5d75;
+  --b9: #bc7613;
+  --b10: #2e8fa3;
+  --b11: #8c3b3b;
+  --b12: #5c7d59;
+  --b1-ink: #ffffff;
+  --b2-ink: #ffffff;
+  --b3-ink: #ffffff;
+  --b4-ink: #15120e;
+  --b5-ink: #ffffff;
+  --b6-ink: #15120e;
+  --b7-ink: #ffffff;
+  --b8-ink: #ffffff;
+  --b9-ink: #15120e;
+  --b10-ink: #15120e;
+  --b11-ink: #ffffff;
+  --b12-ink: #ffffff;
+}
+
+:root[data-palette="light"],
+.pal-light {
+  --b1: #c56f4e;
+  --b2: #539284;
+  --b3: #957abe;
+  --b4: #9e8430;
+  --b5: #5d8abd;
+  --b6: #769042;
+  --b7: #c96695;
+  --b8: #68758b;
+  --b9: #b97832;
+  --b10: #4391a3;
+  --b11: #a75c5a;
+  --b12: #718e6e;
+  --b1-ink: #15120e;
+  --b2-ink: #15120e;
+  --b3-ink: #15120e;
+  --b4-ink: #15120e;
+  --b5-ink: #15120e;
+  --b6-ink: #15120e;
+  --b7-ink: #15120e;
+  --b8-ink: #ffffff;
+  --b9-ink: #15120e;
+  --b10-ink: #15120e;
+  --b11-ink: #ffffff;
+  --b12-ink: #15120e;
+}
+
+:root[data-palette="bright"],
+.pal-bright {
+  --b1: #bf4600;
+  --b2: #057a68;
+  --b3: #823fcb;
+  --b4: #9f8407;
+  --b5: #086ac1;
+  --b6: #688a02;
+  --b7: #c10e7b;
+  --b8: #425a84;
+  --b9: #c5710a;
+  --b10: #0f8da3;
+  --b11: #a30021;
+  --b12: #448140;
+  --b1-ink: #ffffff;
+  --b2-ink: #ffffff;
+  --b3-ink: #ffffff;
+  --b4-ink: #15120e;
+  --b5-ink: #ffffff;
+  --b6-ink: #15120e;
+  --b7-ink: #ffffff;
+  --b8-ink: #ffffff;
+  --b9-ink: #15120e;
+  --b10-ink: #15120e;
+  --b11-ink: #ffffff;
+  --b12-ink: #ffffff;
+}
+
+:root[data-theme="dark"],
+:root[data-theme="dark"] .pal-muted {
+  --b1: #e0875f;
+  --b2: #5fb8a5;
+  --b3: #a98bd6;
+  --b4: #d4b24a;
+  --b5: #72a2db;
+  --b6: #9dbb5a;
+  --b7: #dc7aa9;
+  --b8: #8d9bb5;
+  --b9: #e8a548;
+  --b10: #5fc0d2;
+  --b11: #c7716f;
+  --b12: #8fb38b;
+  --b1-ink: #10201a;
+  --b2-ink: #10201a;
+  --b3-ink: #10201a;
+  --b4-ink: #10201a;
+  --b5-ink: #10201a;
+  --b6-ink: #10201a;
+  --b7-ink: #10201a;
+  --b8-ink: #10201a;
+  --b9-ink: #10201a;
+  --b10-ink: #10201a;
+  --b11-ink: #10201a;
+  --b12-ink: #10201a;
+}
+
+:root[data-theme="dark"][data-palette="light"],
+:root[data-theme="dark"] .pal-light {
+  --b1: #fdb392;
+  --b2: #97dbcb;
+  --b3: #ccb4f3;
+  --b4: #f0db8b;
+  --b5: #a1c8f7;
+  --b6: #c6e093;
+  --b7: #faa8cd;
+  --b8: #b5c1d6;
+  --b9: #f6ba7a;
+  --b10: #9ae4f3;
+  --b11: #e59c99;
+  --b12: #bad7b6;
+  --b1-ink: #10201a;
+  --b2-ink: #10201a;
+  --b3-ink: #10201a;
+  --b4-ink: #10201a;
+  --b5-ink: #10201a;
+  --b6-ink: #10201a;
+  --b7-ink: #10201a;
+  --b8-ink: #10201a;
+  --b9-ink: #10201a;
+  --b10-ink: #10201a;
+  --b11-ink: #10201a;
+  --b12-ink: #10201a;
+}
+
+:root[data-theme="dark"][data-palette="bright"],
+:root[data-theme="dark"] .pal-bright {
+  --b1: #fd7124;
+  --b2: #03c0a5;
+  --b3: #b379fc;
+  --b4: #d5b316;
+  --b5: #4fa1fe;
+  --b6: #97bf0d;
+  --b7: #ff51b0;
+  --b8: #839bc7;
+  --b9: #ed9306;
+  --b10: #0fc5df;
+  --b11: #e85258;
+  --b12: #7bba75;
+  --b1-ink: #10201a;
+  --b2-ink: #10201a;
+  --b3-ink: #10201a;
+  --b4-ink: #10201a;
+  --b5-ink: #10201a;
+  --b6-ink: #10201a;
+  --b7-ink: #10201a;
+  --b8-ink: #10201a;
+  --b9-ink: #10201a;
+  --b10-ink: #10201a;
+  --b11-ink: #10201a;
+  --b12-ink: #10201a;
+}

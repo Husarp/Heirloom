@@ -1,0 +1,788 @@
+/* The tree (spec §3, §4.1–§4.5). */
+
+.tree-screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+
+.tree-main {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: hidden;
+  background: var(--canvas);
+}
+
+.tree-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background-color: var(--canvas);
+  background-image: radial-gradient(var(--grid) 1px, transparent 1.2px);
+  cursor: grab;
+  touch-action: none;
+}
+.tree-canvas:active {
+  cursor: grabbing;
+}
+
+.tree-world {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.tree-lines {
+  position: absolute;
+  overflow: visible;
+  pointer-events: none;
+}
+/* Widths and dashes never below these screen pixels when zoomed out, and growing with the cards when zoomed in: the
+   world is scaled by a CSS transform, which `vector-effect: non-scaling-stroke` doesn't see, so below 100 % they are
+   scaled back with --inv (1 / zoom) instead. */
+.tree-lines .link {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: max(calc(2px * var(--inv)), 2px);
+  stroke-linejoin: round;
+}
+.lod-3 .tree-lines .link {
+  stroke-width: max(calc(2.25px * var(--inv)), 2.25px);
+}
+.lod-4 .tree-lines .link {
+  stroke-width: max(calc(2.5px * var(--inv)), 2.5px);
+}
+.tree-lines .link.adopted {
+  stroke-dasharray: max(calc(6px * var(--inv)), 6px) max(calc(4px * var(--inv)), 4px);
+}
+.tree-lines .link.uncertain {
+  stroke-dasharray: max(calc(1.5px * var(--inv)), 1.5px) max(calc(3.5px * var(--inv)), 3.5px);
+}
+.tree-lines .link.placeholder {
+  stroke-dasharray: max(calc(2px * var(--inv)), 2px) max(calc(4px * var(--inv)), 4px);
+  opacity: 0.7;
+}
+.tree-lines .link.on {
+  stroke: var(--accent);
+  stroke-width: max(calc(3px * var(--inv)), 3px);
+}
+.lod-3 .tree-lines .link.on {
+  stroke-width: max(calc(3.25px * var(--inv)), 3.25px);
+}
+.lod-4 .tree-lines .link.on {
+  stroke-width: max(calc(3.5px * var(--inv)), 3.5px);
+}
+.tree-lines .union {
+  fill: var(--canvas);
+  stroke: var(--line);
+  vector-effect: non-scaling-stroke;
+}
+.tree-lines .union.on {
+  stroke: var(--accent);
+}
+.tree-lines .union-dot {
+  fill: var(--accent);
+}
+
+.tree-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 204px;
+  height: 72px;
+  box-sizing: border-box;
+  cursor: pointer;
+  user-select: none;
+}
+
+.tree-card.full {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 14px;
+  transition: box-shadow 0.12s, border-color 0.12s;
+}
+.tree-card.full:hover {
+  border-color: var(--text3);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+}
+/* Keyboard focus in the tree (design 17g): a plain 2 px ring 3 px out on the chosen card, no blur. */
+.tree-canvas:focus-visible {
+  outline: none;
+}
+.tree-canvas:focus-visible .tree-card.selected:not(.stub) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.tree-card.full.selected {
+  border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 20%, transparent);
+  padding-left: 13px;
+}
+.tree-card .stripe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+}
+.tree-card .card-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.tree-card .card-name {
+  font-family: var(--f-serif);
+  font-size: 15px;
+  font-weight: var(--name-w);
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* Room above for the accents of capitals (Ó, Ń, Ś), which the overflow cut off before. */
+  padding-top: 3px;
+  margin-top: -3px;
+}
+.tree-card .card-sub {
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--text2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-card .card-meta {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1.2;
+  color: var(--text2);
+  font-variant-numeric: tabular-nums;
+}
+.tree-card .card-dates {
+  white-space: nowrap;
+}
+.card-years {
+  display: inline-flex;
+  gap: 6px;
+  white-space: nowrap;
+}
+.tree-card .card-photos {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 11px;
+  color: var(--text3);
+}
+
+/* Rodzina with many siblings: narrower cards without the photo. */
+.tree-card.full.narrow {
+  padding: 0 6px 0 12px;
+}
+.tree-card.full.narrow .card-years {
+  gap: 4px;
+}
+.tree-card.full.narrow.selected {
+  padding-left: 11px;
+}
+/* A name too long for one line even in the smaller font (nameFit.ts). */
+.tree-card .card-name.two {
+  line-height: 1.15;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+/* Potomkowie: a partner beside a descendant, greyed; the card itself stays opaque, so no line shows through it. */
+.tree-card.full.partner,
+.tree-card.compact.partner {
+  background: color-mix(in oklab, var(--card) 50%, var(--canvas));
+}
+.tree-card.full.partner > *,
+.tree-card.compact.partner > * {
+  opacity: 0.62;
+}
+.tree-card.full.partner:hover > * {
+  opacity: 0.9;
+}
+.tree-card.mark.partner > :not(.mark-ring) {
+  filter: grayscale(0.8);
+}
+
+/* Compact: the box scales with the zoom, the text keeps its screen size down to 50 %, then shrinks with the card
+   (--ts, see compactTextScale), never below 8 px for the years. */
+.tree-card.compact {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: 5px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 0 calc(6px * var(--inv) * var(--ts, 1)) 0 calc(9px * var(--inv) * var(--ts, 1));
+}
+.tree-card.compact .stripe {
+  width: calc(3px * var(--inv) * var(--ts, 1));
+}
+.tree-card.compact.selected {
+  border: calc(2px * var(--inv)) solid var(--accent);
+}
+.tree-card.compact .compact-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.2;
+}
+.tree-card.compact .compact-name {
+  font-family: var(--f-serif);
+  font-size: calc(13px * var(--inv) * var(--ts, 1));
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tree-card.compact .compact-years {
+  font-size: max(calc(8px * var(--inv)), calc(11px * var(--inv) * var(--ts, 1)));
+  color: var(--text2);
+  white-space: nowrap;
+}
+
+/* A person zoomed far out (mini and dot levels): the box stays the click target, the look itself (zoomLook.ts) is
+   sized inline in screen pixels, scaled back by 1 / zoom. */
+.tree-card.mark .mark-shape {
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.tree-card.mark .mark-stripe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: 0;
+}
+.tree-card.mark .mark-bar {
+  position: absolute;
+}
+.tree-card.mark .mark-ring {
+  box-sizing: border-box;
+  border-style: solid;
+  pointer-events: none;
+}
+
+.tree-card.stub {
+  border: 1.5px dashed var(--line);
+  border-radius: var(--r-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text3);
+  cursor: default;
+}
+.lod-2 .tree-card.stub {
+  font-size: calc(11px * var(--inv));
+}
+
+.tree-label {
+  position: absolute;
+  font-size: calc(11px * var(--inv));
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text3);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Labels kept in view (FocusCanvas `StickyLabels`), on screen rather than in the world. */
+.tree-label.sticky {
+  font-size: 11px;
+  z-index: 2;
+}
+/* Przodkowie's column names, on a backing of the canvas where cards pass under them. */
+.tree-label.sticky.top {
+  margin-left: -6px;
+  padding: 3px 6px;
+  border-radius: 4px;
+  background: color-mix(in oklab, var(--canvas) 88%, transparent);
+}
+/* Potomkowie's row names: a column at the left edge, like Całe drzewo's, that the tree scrolls under. */
+.tree-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 112px;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  pointer-events: none;
+}
+.tree-label.sticky.left {
+  left: 0;
+  right: 0;
+  padding: 0 8px 0 14px;
+  transform: translateY(-50%);
+  letter-spacing: 0.04em;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+.tree-box {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text2);
+  border-radius: var(--r-card);
+}
+.tree-box.add-parents {
+  border: 1.5px dashed var(--line);
+  background: transparent;
+}
+.tree-box:hover {
+  color: var(--text);
+  border-color: var(--text3);
+}
+
+.tree-pill {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+  white-space: nowrap;
+  transform-origin: 0 0;
+  transform: scale(var(--inv));
+}
+.lod-1 .tree-pill {
+  transform: none;
+}
+/* Below the full card the pill is bigger than the card's edge allows (it is scaled up by --inv): hang it outside
+   the card, the layout's top or bottom edge being its anchor (y sits 11 above the edge, so +11 puts the pill's own
+   top on the edge). */
+.tree-canvas:not(.lod-1) .tree-pill.at-bottom {
+  transform: translateY(11px) scale(var(--inv));
+}
+.tree-canvas:not(.lod-1) .tree-pill.at-top {
+  transform: translateY(11px) scale(var(--inv)) translateY(-100%);
+}
+.tree-pill:hover {
+  color: var(--text);
+  border-color: var(--text3);
+}
+
+/* Toolbars and controls over the canvas (spec §3.2–§3.3). */
+/* Both rows in one box, so a first row that wraps on a narrow window pushes the second one down. */
+.tree-toolbars {
+  position: absolute;
+  top: 14px;
+  left: 16px;
+  right: 16px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+  container-type: inline-size;
+}
+.tree-toolbar {
+  display: flex;
+  gap: 12px;
+  pointer-events: none;
+}
+.tree-toolbar > * {
+  pointer-events: auto;
+  /* A control never breaks inside („Koloruj wg: gałąź” on two lines); the row wraps whole controls instead. */
+  flex: none;
+  white-space: nowrap;
+}
+.tree-toolbar.row1 {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.tree-toolbar.row2 {
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+
+.mode-seg {
+  padding: 3px;
+}
+.mode-seg > button {
+  height: 30px;
+  padding: 0 11px;
+}
+
+.jump-box {
+  width: 210px;
+  height: 38px;
+  position: relative;
+}
+
+/* A narrow canvas (a small window with the side panel open): the two rows stay two. The tabs get tighter, the jump
+   box and the chips shrink to their icons, and the dropdowns lose their „Koloruj wg:” / „Karty:” prefix (all of them
+   keep a tooltip). */
+@container (max-width: 560px) {
+  .tree-toolbar.row1 {
+    gap: 8px;
+  }
+  .tree-toolbar .seg > button {
+    padding: 0 7px;
+  }
+  .jump-box {
+    width: 38px;
+    padding: 0;
+    justify-content: center;
+  }
+  .jump-box .jump-label,
+  .tree-toolbar .chip-label,
+  .tree-toolbar .dd-label {
+    display: none;
+  }
+  .tree-toolbar .chip {
+    padding: 0 9px;
+  }
+}
+
+/* The bottom row: the line legend on the left, the zoom on the right (as in Całe drzewo), all 34 px high. */
+.tree-legend {
+  position: absolute;
+  left: 16px;
+  max-width: calc(100% - 260px);
+  bottom: 16px;
+  height: 34px;
+  z-index: 3;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  color: var(--text2);
+  white-space: nowrap;
+  /* A narrow window: the items that don't fit wrap onto a hidden second line, so none is cut in half. */
+  flex-wrap: wrap;
+  align-content: flex-start;
+  overflow: hidden;
+}
+.tree-legend > * {
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+}
+/* „Koloruj wg: strona”: its key sits above the bottom row (in Całe drzewo, right of the generation column). */
+.tree-legend.side-key {
+  bottom: 58px;
+  /* Above the zoom, so it may run the whole width. */
+  max-width: calc(100% - 32px);
+}
+.tree-legend.side-key.overview {
+  left: 112px;
+  max-width: calc(100% - 128px);
+}
+.tree-legend.side-key.gutter {
+  left: 128px;
+  max-width: calc(100% - 144px);
+}
+/* Right of Potomkowie's column of names. */
+.tree-legend.gutter {
+  left: 128px;
+}
+.tree-legend .item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.minimap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  width: 184px;
+  height: 118px;
+  z-index: 3;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* The selected person (spec §4.1 side panel). */
+.tree-panel {
+  width: clamp(290px, 31vw, 340px);
+  flex: none;
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.tree-panel-head {
+  height: 44px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 0 20px;
+  border-bottom: 1px solid var(--border);
+}
+.tree-panel-body {
+  flex: 1;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow: auto;
+  min-height: 0;
+}
+/* „Otwórz profil” stays pinned under the scrolling body. */
+.tree-panel-foot {
+  flex: none;
+  display: flex;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.panel-photo {
+  width: 100%;
+  height: 176px;
+  /* A long list of relatives must not squeeze it (spec §4.1: 176 px). */
+  flex: none;
+  border-radius: var(--r-card);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text3);
+  font-size: 12px;
+}
+.panel-fact {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+}
+.panel-fact > :first-child {
+  width: 28px;
+  flex: none;
+  color: var(--text3);
+}
+.panel-relative {
+  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: var(--r-ctl);
+  padding: 0 4px;
+  width: 100%;
+  text-align: left;
+}
+.panel-relative:hover {
+  background: var(--surface2);
+}
+
+.tree-loading-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.skeleton-card {
+  position: absolute;
+  width: 204px;
+  height: 72px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+}
+
+/* Całe drzewo (spec §3.11). */
+.overview-host {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+/* Focused by a click so Esc closes the side panel; the ring is on the selected person, not on the canvas. */
+.overview-host:focus {
+  outline: none;
+}
+.overview-host canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.band-labels {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 96px;
+  z-index: 2;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  pointer-events: none;
+}
+.band-label {
+  position: absolute;
+  left: 0;
+  right: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-top: 1px solid color-mix(in oklab, var(--border) 60%, transparent);
+}
+.cluster-label {
+  position: absolute;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  white-space: nowrap;
+  transform: translate(-50%, -100%);
+}
+.cluster-label:hover {
+  border-color: var(--text3);
+}
+.overview-info {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.overview-info .chip-info {
+  height: 34px;
+  align-items: center;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-card);
+  font-size: 12px;
+  color: var(--text2);
+  display: flex;
+  gap: 14px;
+}
+.zoom-h {
+  display: flex;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-ctl);
+  overflow: hidden;
+}
+.tree-zoom {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 3;
+}
+.zoom-h button,
+.zoom-h span {
+  width: 36px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-right: 1px solid var(--border);
+  color: var(--text2);
+}
+.zoom-h span {
+  width: 44px;
+  font-size: 11px;
+  color: var(--text3);
+}
+.zoom-h > :last-child {
+  border-right: none;
+}
+.zoom-h button:hover {
+  background: var(--surface2);
+}
+
+/* Edit mode: the tools under a relative's card (edit, change the relationship, unlink, delete), hung from its bottom
+   left corner, so the line that leaves a card's bottom middle stays free. */
+.tree-strip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+}
+.relative-tools.strip {
+  position: relative;
+  display: flex;
+  gap: 1px;
+  padding: 1px 3px 2px;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-top-color: transparent;
+  border-radius: 0 0 var(--r-ctl) var(--r-ctl);
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.06);
+}
+.tree-strip.side .relative-tools.strip {
+  border-top-color: var(--card-border);
+  border-left-color: transparent;
+  border-radius: 0 var(--r-ctl) var(--r-ctl) 0;
+  padding: 1px 3px 1px 2px;
+}
+.relative-tools.strip .icon-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+}
+.relative-tools.strip .icon-btn.on {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.relative-tools .icon-btn.danger:hover:not(:disabled) {
+  background: var(--err-soft);
+  color: var(--err);
+}
